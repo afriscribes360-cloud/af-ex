@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUREX FLUX - Intelligence Beyond Limits</title>
+    <meta name="description" content="World-class offline code editor with AI-powered features">
+    <meta name="theme-color" content="#0B0F16">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Apple Touch Icon -->
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+    
+    <!-- Local Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+    
+    <!-- Local CodeMirror CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/theme/dracula.min.css">
+    
+    <!-- Local Styles -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Local Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-logo">
+            <div class="logo-gradient"></div>
+            <div class="logo-core"></div>
+            <div class="logo-glow"></div>
+        </div>
+        <h1 class="splash-title">AUREX FLUX</h1>
+        <p class="splash-subtitle">Intelligence Beyond Limits</p>
+        <div class="splash-loader">
+            <div class="loader-bar"></div>
+        </div>
+        <div class="splash-status">Initializing offline environment...</div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app-container" class="app-container" style="display: none;">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo-small">
+                    <div class="logo-dot"></div>
+                </div>
+                <h1 class="app-title">AUREX <span class="flux-text">FLUX</span></h1>
+                <div class="project-info" id="projectInfo">
+                    <span class="project-name">Untitled Project</span>
+                    <span class="save-status unsaved" id="saveStatus">●</span>
+                </div>
+            </div>
+            
+            <div class="header-center">
+                <div class="command-palette" id="commandPalette">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search or run command (Ctrl+Shift+P)" disabled>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <button class="header-btn" id="saveBtn" title="Save (Ctrl+S)">
+                    <i class="fas fa-save"></i>
+                    <span>Save</span>
+                </button>
+                <button class="header-btn" id="exportBtn" title="Export Project">
+                    <i class="fas fa-download"></i>
+                </button>
+                <button class="header-btn" id="moreBtn" title="More Options">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar">
+                <!-- Explorer Panel -->
+                <div class="sidebar-panel active" id="explorerPanel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-folder-open"></i> EXPLORER</h3>
+                        <div class="panel-actions">
+                            <button class="panel-action" title="New File" id="newFileBtn">
+                                <i class="fas fa-file"></i>
+                            </button>
+                            <button class="panel-action" title="New Folder" id="newFolderBtn">
+                                <i class="fas fa-folder-plus"></i>
+                            </button>
+                            <button class="panel-action" title="Refresh" id="refreshExplorerBtn">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="file-tree" id="fileTree">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modules Panel -->
+                <div class="sidebar-panel" id="modulesPanel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-graduation-cap"></i> MODULES</h3>
+                        <div class="panel-actions">
+                            <button class="panel-action" title="Search Modules" id="searchModulesBtn">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="modules-list" id="modulesList">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Snippets Panel -->
+                <div class="sidebar-panel" id="snippetsPanel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-code"></i> SNIPPETS</h3>
+                        <div class="panel-actions">
+                            <button class="panel-action" title="Add Snippet" id="addSnippetBtn">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="snippets-list" id="snippetsList">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Editor Area -->
+            <main class="editor-area">
+                <!-- Editor Tabs -->
+                <div class="editor-tabs" id="editorTabs">
+                    <div class="tab active" data-file="welcome.md">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Welcome.md</span>
+                        <button class="tab-close">&times;</button>
+                    </div>
+                </div>
+
+                <!-- Code Editor -->
+                <div class="code-editor-container">
+                    <div class="editor-toolbar">
+                        <div class="language-selector">
+                            <select id="languageSelector">
+                                <option value="javascript">JavaScript</option>
+                                <option value="python">Python</option>
+                                <option value="java">Java</option>
+                                <option value="c">C</option>
+                                <option value="cpp">C++</option>
+                                <option value="htmlmixed">HTML</option>
+                                <option value="css">CSS</option>
+                                <option value="php">PHP</option>
+                                <option value="markdown">Markdown</option>
+                                <option value="plaintext">Plain Text</option>
+                            </select>
+                        </div>
+                        <div class="editor-actions">
+                            <button class="editor-action" id="findBtn" title="Find (Ctrl+F)">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            <button class="editor-action" id="replaceBtn" title="Replace (Ctrl+H)">
+                                <i class="fas fa-exchange-alt"></i>
+                            </button>
+                            <button class="editor-action" id="formatBtn" title="Format Code">
+                                <i class="fas fa-indent"></i>
+                            </button>
+                            <button class="editor-action" id="runBtn" title="Run Code">
+                                <i class="fas fa-play"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="code-editor-wrapper">
+                        <div id="codeEditor"></div>
+                    </div>
+                </div>
+
+                <!-- Bottom Panel -->
+                <div class="bottom-panel">
+                    <div class="panel-tabs">
+                        <button class="panel-tab active" data-panel="problems">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Problems
+                        </button>
+                        <button class="panel-tab" data-panel="output">
+                            <i class="fas fa-terminal"></i>
+                            Output
+                        </button>
+                        <button class="panel-tab" data-panel="console">
+                            <i class="fas fa-code"></i>
+                            Console
+                        </button>
+                        <button class="panel-tab" data-panel="search">
+                            <i class="fas fa-search"></i>
+                            Search
+                        </button>
+                    </div>
+                    <div class="panel-content">
+                        <div class="panel-section active" id="problemsPanel">
+                            <div class="empty-state">
+                                <i class="fas fa-check-circle"></i>
+                                <p>No problems detected</p>
+                            </div>
+                        </div>
+                        <div class="panel-section" id="outputPanel">
+                            <pre id="outputContent">AUREX FLUX initialized successfully.
+Ready to code offline.</pre>
+                        </div>
+                        <div class="panel-section" id="consolePanel">
+                            <pre id="consoleContent">&gt; Welcome to AUREX FLUX Console</pre>
+                        </div>
+                        <div class="panel-section" id="searchPanel">
+                            <div class="search-controls">
+                                <input type="text" placeholder="Search in project..." id="projectSearch">
+                                <button class="search-btn">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                            <div class="search-results" id="searchResults">
+                                <!-- Search results will appear here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Sidebar -->
+            <aside class="right-sidebar">
+                <!-- Documentation Viewer -->
+                <div class="sidebar-panel active" id="docsPanel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-book"></i> DOCUMENTATION</h3>
+                        <div class="panel-actions">
+                            <button class="panel-action" title="Back" id="docsBackBtn">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <button class="panel-action" title="Forward" id="docsForwardBtn">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="docs-viewer" id="docsViewer">
+                            <h2>Welcome to AUREX FLUX</h2>
+                            <p>A world-class offline code editor with intelligent features.</p>
+                            <h3>Getting Started</h3>
+                            <ul>
+                                <li>Create a new file: Ctrl+N</li>
+                                <li>Save file: Ctrl+S</li>
+                                <li>Open command palette: Ctrl+Shift+P</li>
+                                <li>Search in project: Ctrl+Shift+F</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Assistant Panel -->
+                <div class="sidebar-panel" id="aiPanel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-robot"></i> AI ASSISTANT</h3>
+                        <div class="panel-actions">
+                            <span class="ai-status offline">
+                                <i class="fas fa-wifi-slash"></i>
+                                Offline
+                            </span>
+                        </div>
+                    </div>
+                    <div class="panel-content">
+                        <div class="ai-chat" id="aiChat">
+                            <div class="ai-message assistant">
+                                <div class="message-content">
+                                    Hello! I'm your offline AI assistant. I can help with code suggestions, explanations, and snippets.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ai-input">
+                            <input type="text" placeholder="Ask about code or request help..." id="aiInput">
+                            <button id="aiSendBtn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Status Bar -->
+        <footer class="status-bar">
+            <div class="status-item">
+                <i class="fas fa-code"></i>
+                <span id="languageStatus">Plain Text</span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-text-height"></i>
+                <span id="lineColStatus">Ln 1, Col 1</span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-wifi-slash"></i>
+                <span>Offline Mode</span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-database"></i>
+                <span id="storageStatus">Storage: Local</span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-cog"></i>
+                <span>AUREX FLUX v1.0.0</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="contextMenu">
+        <div class="context-item" data-action="new-file">
+            <i class="fas fa-file"></i>
+            New File
+        </div>
+        <div class="context-item" data-action="new-folder">
+            <i class="fas fa-folder-plus"></i>
+            New Folder
+        </div>
+        <div class="context-divider"></div>
+        <div class="context-item" data-action="rename">
+            <i class="fas fa-edit"></i>
+            Rename
+        </div>
+        <div class="context-item" data-action="delete">
+            <i class="fas fa-trash"></i>
+            Delete
+        </div>
+        <div class="context-divider"></div>
+        <div class="context-item" data-action="download">
+            <i class="fas fa-download"></i>
+            Download
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="newFileModal">
+        <div class="modal-content">
+            <h3>Create New File</h3>
+            <input type="text" id="newFileName" placeholder="filename.js">
+            <div class="modal-actions">
+                <button class="btn-secondary" id="cancelNewFile">Cancel</button>
+                <button class="btn-primary" id="createNewFile">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Local Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/codemirror.min.js"></script>
+    <!-- Language Modes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/mode/clike/clike.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/mode/php/php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/mode/markdown/markdown.min.js"></script>
+    <!-- Addons -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/addon/edit/closetag.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/addon/comment/comment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/addon/search/search.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/addon/search/searchcursor.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/addon/dialog/dialog.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/addon/dialog/dialog.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/addon/hint/show-hint.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/addon/hint/show-hint.min.css">
+    
+    <!-- Local Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    
+    <!-- Main App Script -->
+    <script src="app.js"></script>
+    
+    <!-- Initialize Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(() => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed:', err));
+        }
+    </script>
+</body>
+</html>
